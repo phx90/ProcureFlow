@@ -1,0 +1,18 @@
+CREATE TYPE "Role" AS ENUM ('ADMIN', 'MANAGER', 'USER');
+CREATE TYPE "RequestStatus" AS ENUM ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'ORDERED', 'RECEIVED', 'CANCELLED');
+CREATE TYPE "MovementType" AS ENUM ('INBOUND', 'OUTBOUND', 'ADJUSTMENT');
+CREATE TABLE "User" ("id" TEXT PRIMARY KEY, "name" TEXT NOT NULL, "email" TEXT NOT NULL UNIQUE, "passwordHash" TEXT NOT NULL, "role" "Role" NOT NULL DEFAULT 'USER', "isActive" BOOLEAN NOT NULL DEFAULT true, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE TABLE "RefreshToken" ("id" TEXT PRIMARY KEY, "tokenHash" TEXT NOT NULL UNIQUE, "expiresAt" TIMESTAMP(3) NOT NULL, "revokedAt" TIMESTAMP(3), "userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE "Product" ("id" TEXT PRIMARY KEY, "sku" TEXT NOT NULL UNIQUE, "name" TEXT NOT NULL, "description" TEXT, "unit" TEXT NOT NULL, "currentStock" DECIMAL(12,3) NOT NULL DEFAULT 0, "minimumStock" DECIMAL(12,3) NOT NULL DEFAULT 0, "unitCost" DECIMAL(12,2) NOT NULL DEFAULT 0, "isActive" BOOLEAN NOT NULL DEFAULT true, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE TABLE "PurchaseRequest" ("id" TEXT PRIMARY KEY, "code" TEXT NOT NULL UNIQUE, "title" TEXT NOT NULL, "justification" TEXT NOT NULL, "department" TEXT NOT NULL, "status" "RequestStatus" NOT NULL DEFAULT 'DRAFT', "totalAmount" DECIMAL(14,2) NOT NULL DEFAULT 0, "requesterId" TEXT NOT NULL REFERENCES "User"("id"), "approverId" TEXT REFERENCES "User"("id"), "submittedAt" TIMESTAMP(3), "decidedAt" TIMESTAMP(3), "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE TABLE "PurchaseRequestItem" ("id" TEXT PRIMARY KEY, "quantity" DECIMAL(12,3) NOT NULL, "unitPrice" DECIMAL(12,2) NOT NULL, "productId" TEXT NOT NULL REFERENCES "Product"("id"), "requestId" TEXT NOT NULL REFERENCES "PurchaseRequest"("id") ON DELETE CASCADE, CONSTRAINT "PurchaseRequestItem_requestId_productId_key" UNIQUE ("requestId", "productId"));
+CREATE TABLE "StockMovement" ("id" TEXT PRIMARY KEY, "type" "MovementType" NOT NULL, "quantity" DECIMAL(12,3) NOT NULL, "reason" TEXT NOT NULL, "productId" TEXT NOT NULL REFERENCES "Product"("id"), "createdById" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE "AuditLog" ("id" TEXT PRIMARY KEY, "action" TEXT NOT NULL, "entity" TEXT NOT NULL, "entityId" TEXT, "metadata" JSONB, "actorId" TEXT NOT NULL REFERENCES "User"("id"), "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "RefreshToken_userId_idx" ON "RefreshToken"("userId");
+CREATE INDEX "Product_name_idx" ON "Product"("name");
+CREATE INDEX "Product_isActive_idx" ON "Product"("isActive");
+CREATE INDEX "PurchaseRequest_status_idx" ON "PurchaseRequest"("status");
+CREATE INDEX "PurchaseRequest_requesterId_idx" ON "PurchaseRequest"("requesterId");
+CREATE INDEX "StockMovement_productId_createdAt_idx" ON "StockMovement"("productId", "createdAt");
+CREATE INDEX "AuditLog_entity_entityId_idx" ON "AuditLog"("entity", "entityId");
+CREATE INDEX "AuditLog_createdAt_idx" ON "AuditLog"("createdAt");

@@ -1,0 +1,9 @@
+name: Feature request
+description: Propose an improvement
+body:
+  - type: textarea
+    attributes: { label: Problem to solve }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Proposed outcome }
+    validations: { required: true }

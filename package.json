@@ -1,0 +1,55 @@
+{
+  "name": "procureflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Procurement, approval and inventory management platform built with Node.js and TypeScript.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web \"npm run dev -w @procureflow/api\" \"npm run dev -w @procureflow/web\"",
+    "build": "npm run build -w @procureflow/api && npm run build -w @procureflow/web",
+    "start": "npm run start -w @procureflow/api",
+    "start:prod": "npm run start:prod -w @procureflow/api",
+    "lint": "npm run lint -w @procureflow/api && npm run lint -w @procureflow/web",
+    "lint:fix": "npm run lint:fix -w @procureflow/api && npm run lint:fix -w @procureflow/web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck -w @procureflow/api && npm run typecheck -w @procureflow/web",
+    "test": "npm run test -w @procureflow/api",
+    "test:unit": "npm run test:unit -w @procureflow/api",
+    "test:integration": "npm run test:integration -w @procureflow/api",
+    "test:e2e": "npm run test:e2e -w @procureflow/api",
+    "test:coverage": "npm run test:coverage -w @procureflow/api",
+    "prisma:generate": "npm run prisma:generate -w @procureflow/api",
+    "prisma:migrate": "npm run prisma:migrate -w @procureflow/api",
+    "prisma:seed": "npm run prisma:seed -w @procureflow/api",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "validate": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "concurrently": "^9.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.2",
+    "prettier": "^3.6.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,json,md,yml,yaml}": [
+      "prettier --write"
+    ],
+    "apps/api/src/**/*.ts": [
+      "eslint --fix"
+    ],
+    "apps/web/src/**/*.{ts,tsx}": [
+      "eslint --fix"
+    ]
+  }
+}
